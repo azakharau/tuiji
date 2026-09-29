@@ -8,7 +8,7 @@ Use this file as the repo-local operating guide for agents working in this workt
 - understand the module layout
 - preserve architectural boundaries
 - use the standard build/test commands
-- optionally consult the external project knowledge base and memory system when they exist
+- optionally read the external project knowledge base and memory notes as context when they exist
 
 ## Project Structure
 
@@ -81,10 +81,10 @@ When working in this repo:
 
 ## Optional External Knowledge Base And Memory
 
-The existence of these external sources is optional.
+The existence of these external sources is optional. They are read-only reference: do not write to or update them unless the user asks.
 Their usage is not optional when they are available.
 
-If the following paths exist, read and use them before making non-trivial decisions:
+If the following paths exist, read them for context before making non-trivial decisions:
 
 - project notes root:
   - `/Users/aliakseizakharau/obsidian/Projects/tuiji`
@@ -124,7 +124,7 @@ If `agent-context/` exists, you must treat it as an agent operating layer with t
 - `todos/`
 - `decisions/`
 - `indexes/`
-- useful for handoff and execution tracking, but not the same thing as memory
+- for reference on prior handoffs and tracking, not the same thing as memory
 
 Required read order:
 
@@ -135,4 +135,4 @@ Required read order:
 5. relevant recent files under `memory/`, then `sessions/`, `todos/`, and `decisions/`
 
 Do not let workflow notes override repository code or root project docs.
-But do not skip the available memory/context layer when preparing non-trivial changes.
+But do not skip the available memory/context layer for reading when preparing non-trivial changes.
