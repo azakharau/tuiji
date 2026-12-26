@@ -11,14 +11,17 @@ Current capabilities are deliberately narrow:
 - browse the cached current sprint and issue details;
 - run the online **My Issues** query;
 - run raw JQL searches online;
-- create issues with a summary, description, and Jira-provided issue type;
-- edit an issue's summary, description, and priority;
 - add comments, transition issues, and assign issues to yourself;
 - inspect synchronization status and resolve detected conflicts.
 
+Known defects:
+
+- The New Issue and Edit Issue forms do not save. `:w`, `:wq`, and `:x` change neither the cache nor Jira.
+- `Enter` in Insert mode discards a comment. Press `Esc` first, then press `Enter`.
+
 ## Requirements
 
-- Rust 1.85 or newer when building from source;
+- Rust 1.95 or newer when building from source;
 - a Jira Cloud site and account;
 - a Jira API token.
 
@@ -83,11 +86,15 @@ interval_seconds = 120
 
 ## Online and offline behavior
 
-The current sprint and issue-detail screens read from the local cache, so previously synchronized issues remain browsable without a connection. Edits and comments are applied optimistically to the cache and queued in the outbox. Transitions and assign-to-me changes use the same outbox once their required online metadata has been loaded. Pending changes are pushed through synchronization when Jira is reachable; transient failures remain queued rather than being discarded.
+The current sprint and issue-detail screens read from the local cache, so previously synchronized issues remain browsable without a connection. Comments are applied optimistically to the cache and queued in the outbox. Transitions and assign-to-me changes use the same outbox once their required online metadata has been loaded. A change also requests a push. After repeated failures, synchronization pauses and asks what to do.
+
+Queued changes have known limits:
+
+- Periodic synchronization only pulls. It does not send a queued change.
+- A pull that runs before the push can report a conflict for a queued change, even when nobody changed the issue in Jira. **Sync now** queues a pull before the push. To avoid that pull, open the current sprint or an issue and run `:sync push`.
 
 These operations require an active Jira connection:
 
-- creating an issue;
 - loading **My Issues**;
 - running a JQL search;
 - listing available transitions;
@@ -100,8 +107,10 @@ Consequently, a transition can only be selected after its choices have been load
 
 A pull that finds a remote change conflicting with a local issue change shows a warning and opens the Conflicts screen. Select an issue, then choose:
 
-- `l` to keep the local version and queue it for another push;
+- `l` to keep the local version and queue its summary, description, and priority for another push;
 - `j` to accept the stored remote version.
+
+To send the version that you kept, open the current sprint or an issue and run `:sync push`. The command does not work on the Conflicts and Sync Status screens. Tuiji does not resend a comment, a transition, or an assignment that the conflict stopped.
 
 Press `Enter` to confirm the selected resolution. Press `q` while the confirmation is open to cancel it.
 
@@ -123,7 +132,7 @@ The table below reflects `src/config/keybinding_defaults.rs`. Key names are case
 | Search Issues | `/` Focus JQL query; `Enter` Submit/open; `k`/`↑` Up; `j`/`↓` Down; `gg` Top; `G` Bottom |
 | Conflicts | `l` Keep local; `j` Accept remote; `k`/`↑` Up; `↓` Down; `gg` Top; `G` Bottom |
 | Sync Status | `s` Sync now; `p` Pause; `t` Retry; `u` Resume; `A` All jobs; `P` Pull jobs; `U` Push jobs |
-| New/Edit Issue form | `Enter` Submit; `k`/`↑` Up; `j`/`↓` Down; `h`/`←` Left; `l`/`→` Right; `gg` Top; `G` Bottom; `0`/`^` Line start; `$` Line end; `w`/`W` Word forward; `b`/`B` Word backward; `e`/`E` Word end; `i` Insert before; `a` Insert after; `I` Insert at line start; `A` Insert at line end |
+| New/Edit Issue form | `Enter` Edit field; `k`/`↑` Up; `j`/`↓` Down; `h`/`←` Left; `l`/`→` Right; `gg` Top; `G` Bottom; `0`/`^` Line start; `$` Line end; `w`/`W` Word forward; `b`/`B` Word backward; `e`/`E` Word end; `i` Insert before; `a` Insert after; `I` Insert at line start; `A` Insert at line end |
 
 ## License
 
